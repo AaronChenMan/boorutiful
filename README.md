@@ -1,9 +1,17 @@
 # Boorutiful
 
-The waitlist page for Boorutiful, an app for finding wallpapers on image boards.
+A booru browser for iPhone and iPad. Browse Safebooru, Danbooru, e621, yande.re and more in one full-width feed, with the tag search you already know.
 
-- **Page:** https://aaronchenman.github.io/boorutiful/
-- **iOS beta:** https://testflight.apple.com/join/9aJbsVbp (iOS 26 or later)
-- **Waitlists:** [iOS](https://github.com/AaronChenMan/boorutiful/issues/1) · [Android](https://github.com/AaronChenMan/boorutiful/issues/2). Leave a comment and GitHub will notify you at release.
+**[Try the interface in your browser](https://aaronchenman.github.io/boorutiful/)**
 
-The glass is [@moerat/liquid-glass](https://moerat.dev/liquid-glass). After changing `src/`, run `npm install && npm run build` and commit `dist/`.
+- **iOS beta:** [join on TestFlight](https://testflight.apple.com/join/9aJbsVbp) (iOS 26 or later)
+- **iOS App Store release:** [join the waitlist](https://github.com/AaronChenMan/boorutiful/issues/1)
+- **Android:** [join the waitlist](https://github.com/AaronChenMan/boorutiful/issues/2)
+
+## This repo
+
+The website, not the app. The glass is [@moerat/liquid-glass](https://moerat.dev/liquid-glass). To build it, run `npm install && npm run build`; GitHub Pages serves `dist/` from `main`.
+
+## Art
+
+[Pepper&Carrot](https://www.peppercarrot.com) by David Revoy, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Wikipe-tan](https://commons.wikimedia.org/wiki/File:Wikipetan_looking_for_references.jpg) by 痛, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized.
