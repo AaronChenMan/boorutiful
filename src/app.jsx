@@ -95,8 +95,7 @@ const Empty = ({ icon, children }) => <div className="empty"><Icon n={icon} size
 
 const ALL_TAGS = Object.entries(POSTS.flatMap(tagsOf).reduce((n, t) => ({ ...n, [t]: (n[t] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
 
-function Search({ tags, setTags, cards }) {
-  const [text, setText] = useState("");
+function Search({ tags, setTags, text, setText, cards }) {
   const minus = text.trim().startsWith("-") ? "-" : "", word = text.trim().replace(/^-/, "").replaceAll(" ", "_").toLowerCase();
   const found = word ? ALL_TAGS.filter(([t]) => t.includes(word)).slice(0, 6) : [];
   const add = (t) => { setTags([...tags.filter((x) => x.replace(/^-/, "") !== t.replace(/^-/, "")), t]); setText(""); };
@@ -154,19 +153,19 @@ const ALBUMS = [["Witch hats", ["18", "24", "20"]], ["Rainy days", ["13", "22", 
 const SITES = [["Safebooru", "S", "#1976f3"], ["Danbooru", "D", "#a5713f"], ["e621", "e", "#0f4a8a"], ["yande.re", "Y", "#c2516b"]];
 
 const FEATURES = [
-  ["feed", "One post, full width", "No grid of stamps. Art fills the screen, sets by the same uploader become one post you swipe through, and the next page loads as you scroll."],
-  ["search", "Your tag search, minus the typing", "Tags autocomplete as you type and stay as chips. Start with a minus to leave one out. Save a search you use a lot as a category."],
-  ["tags", "Build a search from any post", "Tap Select, then tap tags. Once includes a tag, twice leaves it out. Tags are sorted by artist, copyright and character, like on the site."],
-  ["crop", "Save only the good part", "Zoom in, tap the bookmark, and choose the zoomed position. Videos can be saved as a loop of a few seconds. Try it: tap the picture, then drag."],
-  ["albums", "Saves that stay organised", "Sort saved posts into albums. They live on your device, and you can back the whole library up to a file."],
-  ["sites", "Every booru behind one button", "Switch sites from the tab bar. Each one keeps its own tags, content rating and account."],
-  ["widget", "Your tags on your Home Screen", "Pick tags and how often it changes, and the widget keeps bringing you new art. Tap it to open the post."],
+  ["feed", "One post, full width", "No grid of stamps. Art fills the screen, sets by the same uploader become one post you swipe through, and the next page loads as you scroll.", "feed", 9],
+  ["search", "Your tag search, minus the typing", "Tags autocomplete as you type and stay as chips. Start with a minus to leave one out. Save a search you use a lot as a category.", "search", 9],
+  ["tags", "Build a search from any post", "Tap Select, then tap tags. Once includes a tag, twice leaves it out. Tags are sorted by artist, copyright and character, like on the site.", "tag", 10],
+  ["crop", "Save only the good part", "Zoom in, tap the bookmark, and choose the zoomed position. Videos can be saved as a loop of a few seconds. Try it: tap the picture, then drag.", "crop", 9],
+  ["albums", "Saves that stay organised", "Sort saved posts into albums. They live on your device, and you can back the whole library up to a file.", "stack", 7],
+  ["sites", "Every booru behind one button", "Switch sites from the tab bar. Each one keeps its own tags, content rating and account.", "globe", 7],
+  ["widget", "Your tags on your Home Screen", "Pick tags and how often it changes, and the widget keeps bringing you new art. Tap it to open the post.", "widget", 7],
 ];
 
 function Widget() {
   const [i, setI] = useState(0);
   const show = ["23", "12", "22", "wt", "10"].map(byId);
-  useEffect(() => { const t = setInterval(() => setI((n) => n + 1), 3500); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => setI((n) => n + 1), 2200); return () => clearInterval(t); }, []);
   return (
     <div className="homescreen">
       <div className="widget">{show.map((p, n) => <img key={p.id} src={full(p)} alt={n === i % show.length ? `${p.title} by ${p.owner}` : ""} style={{ opacity: n === i % show.length ? 1 : 0 }} />)}</div>
@@ -175,6 +174,8 @@ function Widget() {
     </div>
   );
 }
+
+const DONE = Symbol("tour stopped");
 
 function Demo() {
   const [feature, setFeature] = useState("feed");
@@ -194,10 +195,110 @@ function Demo() {
   const [hidden, setHidden] = useState([]);
   const [sort, setSort] = useState(null);
   const [sorting, setSorting] = useState(false);
-  const scroller = useRef(null);
+  const [text, setText] = useState("");
+  const [playing, setPlaying] = useState(() => !stillMotion()); // The tour. Using the phone yourself stops it.
+  const [visible, setVisible] = useState(false);
+  const [round, setRound] = useState(0);
+  const scroller = useRef(null), phone = useRef(null), finger = useRef(null);
 
   const place = [tab, post, widget, tags.join(" "), section, album].join("|");
-  useEffect(() => { scroller.current?.scrollTo(0, 0); }, [place]);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    el.scrollTo(0, 0);
+    if (!stillMotion()) el.animate([{ opacity: 0, transform: post ? "translateX(48px)" : "scale(.965)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" });
+  }, [place]);
+
+  useEffect(() => {
+    const seen = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.6 });
+    seen.observe(phone.current);
+    return () => seen.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !visible) return;
+    const hand = finger.current;
+    let over = false;
+    const wait = (ms) => new Promise((ok, stop) => setTimeout(() => (over ? stop(DONE) : ok()), ms));
+    const scroll = (top) => scroller.current?.scrollTo({ top, behavior: "smooth" });
+    // Taps a real control, found by its label or words, with a finger you can see.
+    const tap = async (name, x = 0.5, y = 0.5) => {
+      const el = [...phone.current.querySelectorAll("button, a")].find((b) => (b.getAttribute("aria-label") ?? b.textContent).startsWith(name));
+      if (!el) return;
+      // Bring it clear of the status bar and tab bar first, as a person would.
+      const list = scroller.current, off = list?.contains(el) && !el.closest(".bar, .back") ? el.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight * 0.45 : 0;
+      if (Math.abs(off) > list?.clientHeight * 0.25) { list.scrollBy({ top: off, behavior: "smooth" }); await wait(500); }
+      const at = el.getBoundingClientRect(), box = hand.offsetParent.getBoundingClientRect();
+      const clientX = at.left + at.width * x, clientY = at.top + at.height * y;
+      hand.style.translate = `${clientX - box.left}px ${clientY - box.top}px`;
+      hand.dataset.on = "";
+      await wait(620);
+      hand.animate([{ scale: 1 }, { scale: 0.7 }, { scale: 1 }], 320);
+      await wait(150);
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX, clientY, detail: 1 }));
+      await wait(650);
+    };
+    const type = async (word) => { for (let i = 1; i <= word.length; i++) { setText(word.slice(0, i)); await wait(110); } await wait(250); };
+    const acts = {
+      async feed() {
+        setTab("home");
+        await wait(900);
+        const pair = [...phone.current.querySelectorAll(".pages")].find((p) => p.children.length > 1);
+        if (!pair) return;
+        scroll(pair.closest(".card").offsetTop - 56);
+        await wait(1300);
+        pair.scrollTo({ left: pair.clientWidth, behavior: "smooth" });
+        await wait(1700);
+        scroll(scroller.current.scrollTop + 480);
+        await wait(1500);
+        scroll(scroller.current.scrollTop + 480);
+      },
+      async search() {
+        setTab("search"); setTags([]);
+        await wait(700);
+        await type("witch"); await tap("witch hat");
+        await type("-rain"); await tap("not rain");
+        await wait(500);
+        scroll(150);
+      },
+      async tags() {
+        setTab("home"); setPost("18");
+        await wait(700);
+        scroll(260);
+        await wait(700);
+        for (const step of ["Select", "cat", "window", "window", "Search 2"]) await tap(step);
+      },
+      async crop() {
+        setTab("home"); setPost("13"); setSaved(({ 13: _, ...rest }) => rest);
+        await wait(800);
+        await tap("Zoom in", 0.71, 0.33); await wait(300);
+        await tap("Save"); await wait(300);
+        await tap("Save zoomed");
+        clear(); setTab("saved"); setSection("Posts");
+      },
+      async albums() {
+        setTab("saved"); setSection("Albums");
+        await wait(1300);
+        await tap("Rainy days"); await wait(500);
+        scroll(260);
+      },
+      async sites() {
+        setTab("home");
+        await wait(600);
+        setSheet(true);
+        await wait(900);
+        const [name, letter] = SITES[(site + 1) % SITES.length];
+        await tap(letter + name);
+      },
+      async widget() { setWidget(true); },
+    };
+    clear(); setText("");
+    acts[feature]().catch((e) => { if (e !== DONE) throw e; }).finally(() => { delete hand.dataset.on; });
+    return () => { over = true; delete hand.dataset.on; };
+  }, [playing, visible, feature, round]);
+
+  const next = () => { const i = FEATURES.findIndex(([id]) => id === feature); setFeature(FEATURES[(i + 1) % FEATURES.length][0]); setRound(round + 1); };
+  const stop = () => { if (playing) setPlaying(false); };
 
   const clear = () => { setPost(null); setPicked([]); setSelecting(false); setZoom({ s: 1, x: 0, y: 0 }); setMenu(false); setSheet(false); setWidget(false); setAlbum(null); setSorting(false); };
   const open = (id) => { clear(); setPost(id); };
@@ -207,6 +308,7 @@ function Demo() {
   const run = (f) => {
     setFeature(f);
     clear();
+    setText("");
     if (f === "feed") setTab("home");
     if (f === "search") { setTab("search"); setTags(["witch_hat", "-rain", "cat"]); }
     if (f === "tags") { setTab("home"); setPost("18"); setSelecting(true); setPicked(["cat", "reading", "-pillow"]); requestAnimationFrame(() => setTimeout(() => scroller.current?.scrollTo({ top: 250, behavior: stillMotion() ? "auto" : "smooth" }), 60)); }
@@ -234,7 +336,7 @@ function Demo() {
       </>
     );
   }
-  else if (tab === "search") screen = <Search tags={tags} setTags={setTags} cards={cards} />;
+  else if (tab === "search") screen = <Search {...{ tags, setTags, text, setText, cards }} />;
   else if (tab === "saved") screen = album !== null ? (
     <><div className="navbar"><button className="g round" onClick={() => setAlbum(null)} aria-label="Back"><Icon n="back" /></button><strong>{ALBUMS[album][0]}</strong></div>{cards(ALBUMS[album][1].map(byId))}</>
   ) : (
@@ -258,18 +360,28 @@ function Demo() {
     </>
   );
 
+  const now = FEATURES.find(([id]) => id === feature);
   return (
     <>
       <div className="features">
         <div className="picker" role="group" aria-label="Features">
-          {FEATURES.map(([id, title]) => <button key={id} aria-pressed={feature === id} onClick={() => run(id)}>{title}</button>)}
+          {FEATURES.map(([id, title, about, icon, seconds]) => (
+            <div key={id} className="feature" data-on={feature === id || undefined}>
+              <button aria-pressed={feature === id} onClick={() => { if (playing) { setFeature(id); setRound(round + 1); } else run(id); }}><Icon n={icon} size={22} /><span>{title}</span></button>
+              <i className="meter">{feature === id && <i key={round + String(playing && visible)} style={{ animationDuration: seconds + "s" }} data-run={(playing && visible) || undefined} onAnimationEnd={next} />}</i>
+              <div className="about"><p>{about}</p></div>
+            </div>
+          ))}
         </div>
-        <p aria-live="polite">{FEATURES.find(([id]) => id === feature)[2]}</p>
+        <div className="now" key={feature}><h3>{now[1]}</h3><p>{now[2]}</p></div>
+        <button className="g tour" onClick={() => setPlaying(!playing)}><Icon n={playing ? "pause" : "play"} size={15} /><span>{playing ? "Pause the tour" : "Play the tour"}</span></button>
       </div>
-      <div className="phone" role="region" aria-label="Working recreation of the Boorutiful app">
+      <div className="phone" ref={phone} role="region" aria-label="Working recreation of the Boorutiful app"
+        onClickCapture={(e) => { if (e.isTrusted) stop(); }} onTouchMove={() => { if (visible) stop(); }} onKeyDown={stop}>
         <div className={widget ? "screen home" : "screen"}>
           <div className="status" aria-hidden="true"><span>9:41</span><span className="island" /><span className="battery" /></div>
           {widget ? <Widget /> : <div className="scroll" ref={scroller} tabIndex={-1}>{screen}</div>}
+          <div className="finger" ref={finger} aria-hidden="true" />
           {sheet && (
             <div className="shade" onClick={() => setSheet(false)}>
               <div className="sheet" role="dialog" aria-label="Endpoints" onClick={(e) => e.stopPropagation()}>
@@ -316,16 +428,19 @@ function Compare() {
   const set = (v) => box.current.style.setProperty("--x", v);
   useEffect(() => {
     if (stillMotion()) return;
+    // Once the headline has typed "-pinch_zoom", the line wipes the old page away, then settles halfway.
+    const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2);
     let frame, start;
     const step = (t) => {
       start ??= t;
-      const k = Math.min(1, (t - start) / 1600), v = 92 - 42 * (1 - (1 - k) ** 4);
+      const ms = t - start - 1700, k = Math.min(1, Math.max(0, ms / 1100)), back = Math.min(1, Math.max(0, (ms - 1500) / 1100));
+      const v = 100 - 94 * ease(k) + 44 * ease(back);
       range.current.value = v; set(v);
-      if (k < 1) frame = requestAnimationFrame(step);
+      if (back < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     const stop = () => cancelAnimationFrame(frame);
-    range.current.addEventListener("pointerdown", stop, { once: true });
+    for (const e of ["pointerdown", "keydown"]) range.current.addEventListener(e, stop, { once: true });
     return stop;
   }, []);
   const side = ALL_TAGS.slice(0, 24);
@@ -356,8 +471,38 @@ function Compare() {
   );
 }
 
+/** Scrolling pinch-zooms a page of thumbnails until one picture is the size the app shows it. */
+function Zoom() {
+  const stage = useRef(null);
+  useEffect(() => {
+    const section = stage.current.closest("section");
+    if (stillMotion()) return;
+    const move = () => {
+      const { top, height } = section.getBoundingClientRect();
+      if (top > innerHeight || top < -height) return;
+      const k = Math.min(1, Math.max(0, -top / (height - innerHeight) / 0.8));
+      section.style.setProperty("--z", (k * k * (3 - 2 * k)).toFixed(4));
+    };
+    move();
+    addEventListener("scroll", move, { passive: true });
+    addEventListener("resize", move);
+    return () => { removeEventListener("scroll", move); removeEventListener("resize", move); };
+  }, []);
+  const hero = byId("wt"), others = POSTS.filter((p) => p !== hero);
+  return (
+    <div className="stage" ref={stage}>
+      <div className="wall">{Array.from({ length: 45 }, (_, i) => (i === 22 ? <img key={i} className="hero-post" src={full(hero)} alt="" /> : <img key={i} src={thumb(others[(i * 5) % others.length])} alt="" />))}</div>
+      <div className="chrome">
+        <header><span className="g who"><b className="avatar">{hero.owner[0]}</b><span>{hero.owner}<small>Wikimedia Commons</small></span></span></header>
+        <footer><span className="g round"><Icon n="down" /></span><span className="g round"><Icon n="bookmark" /></span></footer>
+      </div>
+    </div>
+  );
+}
+
 // Both parts are on the page before the scene looks for its [data-glass] elements.
 flushSync(() => createRoot(document.getElementById("compare")).render(<Compare />));
+flushSync(() => createRoot(document.getElementById("wall")).render(<Zoom />));
 createRoot(document.getElementById("demo")).render(
   <GlassScene className="demo" captureRoot={document.body} appearance="dark"><PageGlass /><Demo /></GlassScene>,
 );

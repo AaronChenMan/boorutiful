@@ -20,7 +20,7 @@
   <section class="hero">
     <div class="pitch">
       <p class="brand"><img src="img/icon.svg" alt="" width="40" height="40"> Boorutiful</p>
-      <h1>Boorus, without the pinch-zoom.</h1>
+      <h1 aria-label="Boorus, without the pinch-zoom"><span><i style="--i:0">b</i><i style="--i:1">o</i><i style="--i:2">o</i><i style="--i:3">r</i><i style="--i:4">u</i><i style="--i:5">s</i></span><span class="not"><i style="--i:6">-</i><i style="--i:7">p</i><i style="--i:8">i</i><i style="--i:9">n</i><i style="--i:10">c</i><i style="--i:11">h</i><i style="--i:12">_</i><i style="--i:13">z</i><i style="--i:14">o</i><i style="--i:15">o</i><i style="--i:16">m</i></span></h1>
       <p class="lead">A booru browser for iPhone and iPad. Every site you use in one full-width feed, with the tag search you already know.</p>
       <div class="actions">
         <a class="button solid" href="https://testflight.apple.com/join/9aJbsVbp">Get the beta on TestFlight</a>
@@ -35,16 +35,26 @@
     </div>
   </section>
 
+  <section class="zoom" aria-labelledby="zoom-title">
+    <div class="pin">
+      <div id="wall" aria-hidden="true"></div>
+      <div class="caption">
+        <h2 id="zoom-title"><span>one_post</span><span class="not">-tiny_thumbnails</span></h2>
+        <p class="lead"><span>On a desktop page, you squint, pinch in, pan around, and pinch back out. For every post.</span><span>In Boorutiful, it’s already this size.</span></p>
+      </div>
+    </div>
+  </section>
+
   <section class="try" aria-labelledby="try">
-    <h2 id="try">Go on, use it.</h2>
-    <p class="lead">This is the app’s interface rebuilt for the web. Scroll it, search it, save things.</p>
+    <h2 id="try"><span>boorutiful</span><span class="char">_(playable)</span></h2>
+    <p class="lead">The app’s interface, rebuilt for the web. Watch the tour, or take over by tapping the phone.</p>
     <div id="demo"></div>
     <p class="small">The demo uses a small set of openly licensed art. The app loads posts live from the sites you add.</p>
   </section>
 
   <section class="sites" id="sites" aria-labelledby="sites-title">
-    <h2 id="sites-title">Works with your boorus</h2>
-    <p class="lead">Each of these was checked with the app’s own code on December 22, 2026. Sites marked 18+ host adult posts.</p>
+    <h2 id="sites-title"><span>your_boorus</span><span class="not">-extra_tabs</span></h2>
+    <p class="lead">All of them in one app. Each of these was checked with the app’s own code on December 22, 2026. Sites marked 18+ host adult posts.</p>
     <div class="table">
       <table>
         <thead><tr><th scope="col">Site</th><th scope="col">Setup</th></tr></thead>
@@ -73,7 +83,7 @@
   </section>
 
   <section class="join" id="waitlist" aria-labelledby="join">
-    <h2 id="join">Get it</h2>
+    <h2 id="join"><span>launch_email</span><span class="not">-spam</span></h2>
     <div class="lists">
       <div>
         <h3>Join the waitlist</h3>
