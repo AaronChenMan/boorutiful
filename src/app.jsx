@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { GlassScene, GlassTab, GlassTabBar, preloadGlassEngine, useGlassScene } from "@moerat/liquid-glass/react";
+import { PATHS } from "./icons.js";
 import { POSTS, matches, tagTitle, tagsOf } from "./posts.js";
 
 preloadGlassEngine();
@@ -10,16 +11,8 @@ const byId = (id) => POSTS.find((p) => p.id === id);
 const full = (p) => `img/${p.id}.jpg`, thumb = (p) => `img/${p.id}-t.jpg`;
 const stillMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const PATHS = {
-  house: "M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
-  search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21",
-  bookmark: "M6 3h12v18l-6-5-6 5z",
-  gear: "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2 19 19M19 5l-2.8 2.8M7.8 16.2 5 19",
-  bubble: "M4 4h16v12h-9l-5 4v-4H4z", down: "M12 4v15M6 13l6 6 6-6", sort: "M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4",
-  back: "M15 4 7 12l8 8", plus: "M12 4v16M4 12h16", check: "M4 12l6 6L20 6", more: "M5 11.3v1.4M12 11.3v1.4M19 11.3v1.4", widget: "M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM7.5 7.5h4v4h-4z", eye: "M3 3l18 18M4 12s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6", photo: "M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5", crop: "M7 2v15h15M2 7h15v15",
-};
-const Icon = ({ n, fill, size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[n]} /></svg>
+const Icon = ({ n, size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><path d={PATHS[n]} /></svg>
 );
 
 const ago = (date) => {
@@ -86,7 +79,7 @@ function Card({ group, saved, onSave, onOpen, onHide, crop, zoomable, zoom, setZ
         {more && <div className="menu left"><button onClick={() => onHide(group)}><Icon n="eye" />Hide this post</button></div>}
         <a className="g round" href={full(post)} download={`${post.title}.jpg`} aria-label="Download"><Icon n="down" /></a>
         <button className="g round" aria-label={isSaved ? "Remove from saved" : "Save"} aria-pressed={isSaved}
-          onClick={() => (!isSaved && zoomable && zoom.s > 1 ? setMenu(!menu) : onSave(post.id, null))}><Icon n="bookmark" fill={isSaved} /></button>
+          onClick={() => (!isSaved && zoomable && zoom.s > 1 ? setMenu(!menu) : onSave(post.id, null))}><Icon n={isSaved ? "bookmarkFill" : "bookmark"} /></button>
         {menu && (
           <div className="menu">
             <button onClick={() => onSave(post.id, null)}><Icon n="photo" />Save original image</button>
@@ -116,7 +109,7 @@ function Search({ tags, setTags, cards }) {
           <label className="g field"><Icon n="search" size={17} /><input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a tag, or -tag to leave one out" aria-label="Add a tag" autoCapitalize="none" autoCorrect="off" spellCheck="false" enterKeyHint="search" /></label>
         </form>
         {tags.length > 0 && <div className="chips">{tags.map((t) => (
-          <button key={t} className={"g chip" + (t[0] === "-" ? " not" : "")} onClick={() => setTags(tags.filter((x) => x !== t))} aria-label={`Remove ${tagTitle(t)}`}>{tagTitle(t)} <i aria-hidden="true">✕</i></button>
+          <button key={t} className={"g chip" + (t[0] === "-" ? " not" : "")} onClick={() => setTags(tags.filter((x) => x !== t))} aria-label={`Remove ${tagTitle(t)}`}>{tagTitle(t)} <Icon n="close" size={10} /></button>
         ))}</div>}
       </div>
       {found.length > 0 ? (
@@ -290,9 +283,9 @@ function Demo() {
           {!widget && (
             <div className="tabbar">
               <GlassTabBar labelsInGlass={false} aria-label="App tabs" value={tab} onValueChange={(v) => { if (v === "site") return setSheet(true); clear(); setTab(v); }}>
-                <GlassTab value="home" label="Home" icon={<Icon n="house" fill />} />
+                <GlassTab value="home" label="Home" icon={<Icon n="house" />} />
                 <GlassTab value="search" label="Search" icon={<Icon n="search" />} />
-                <GlassTab value="saved" label="Saved" icon={<Icon n="bookmark" fill />} />
+                <GlassTab value="saved" label="Saved" icon={<Icon n="bookmarkFill" />} />
                 <GlassTab value="settings" label="Settings" icon={<Icon n="gear" />} />
                 <GlassTab value="site" label={SITES[site][0]} icon={<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill={SITES[site][2]} /><text x="12" y="17" fill="#fff" fontSize="15" fontWeight="700" textAnchor="middle">{SITES[site][1]}</text></svg>} />
               </GlassTabBar>
@@ -356,7 +349,7 @@ function Compare() {
             </div>
           ))}
         </div></div>
-        <div className="line" aria-hidden="true"><span data-glass="regular">‹ ›</span></div>
+        <div className="line" aria-hidden="true"><span data-glass="regular"><Icon n="back" size={17} /><Icon n="forward" size={17} /></span></div>
         <input ref={range} type="range" min="0" max="100" step="0.5" defaultValue="50" onInput={(e) => set(e.target.value)} aria-label="Compare a booru website on a phone with Boorutiful" />
       </div>
     </div>
