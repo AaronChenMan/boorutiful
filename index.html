@@ -12,6 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.svg">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="signup.js"></script>
 <script type="module" src="dist/app.js"></script>
 </head>
 <body>
@@ -75,18 +76,28 @@
     <h2 id="join">Get it</h2>
     <div class="lists">
       <div>
-        <h3>iPhone and iPad</h3>
-        <p>Waiting for App Store review. The beta is open now.</p>
-        <a class="button solid" href="https://testflight.apple.com/join/9aJbsVbp">Get the beta on TestFlight</a>
-        <a class="button" data-glass="regular" href="https://github.com/AaronChenMan/boorutiful/issues/1">Join the iOS waitlist</a>
+        <h3>Join the waitlist</h3>
+        <p>Get an email when Boorutiful is out for your phone.</p>
+        <form id="signup" method="post" action="https://app.kit.com/forms/10373252/subscriptions">
+          <fieldset>
+            <legend>Your phone</legend>
+            <label><input type="radio" name="phone" value="10373252" checked><span>iPhone</span></label>
+            <label><input type="radio" name="phone" value="10373254"><span>Android</span></label>
+          </fieldset>
+          <div class="email">
+            <input type="email" name="email_address" required autocomplete="email" placeholder="Email address" aria-label="Email address" aria-describedby="signup-status">
+            <button class="button solid">Join</button>
+          </div>
+          <p id="signup-status" role="status"></p>
+        </form>
+        <p class="small">Only used for Boorutiful news, and you can unsubscribe any time. <a href="https://aaronchenman.github.io/boorutiful-privacy/#waitlist">Privacy</a>. <a href="https://kit.com" rel="nofollow">Built with Kit</a>.</p>
       </div>
       <div>
-        <h3>Android</h3>
-        <p>Not out yet. Join so I know how many of you want it.</p>
-        <a class="button solid" href="https://github.com/AaronChenMan/boorutiful/issues/2">Join the Android waitlist</a>
+        <h3>On iPhone or iPad? Skip the wait.</h3>
+        <p>The app is waiting for App Store review, but the beta is open now. It needs iOS 26 or later.</p>
+        <a class="button" data-glass="regular" href="https://testflight.apple.com/join/9aJbsVbp">Get the beta on TestFlight</a>
       </div>
     </div>
-    <p class="small">Each waitlist is a public GitHub thread. Leave a comment and GitHub will notify you when I post the release. No GitHub account? Email me to join for <a href="mailto:aaron819chen@gmail.com?subject=Boorutiful%20iOS%20waitlist">iOS</a> or <a href="mailto:aaron819chen@gmail.com?subject=Boorutiful%20Android%20waitlist">Android</a>.</p>
   </section>
 </main>
 

@@ -5,8 +5,7 @@ A booru browser for iPhone and iPad. Browse Safebooru, Danbooru, e621, yande.re 
 **[Try the interface in your browser](https://aaronchenman.github.io/boorutiful/)**
 
 - **iOS beta:** [join on TestFlight](https://testflight.apple.com/join/9aJbsVbp) (iOS 26 or later)
-- **iOS App Store release:** [join the waitlist](https://github.com/AaronChenMan/boorutiful/issues/1)
-- **Android:** [join the waitlist](https://github.com/AaronChenMan/boorutiful/issues/2)
+- **App Store and Android releases:** [join the email waitlist](https://aaronchenman.github.io/boorutiful/#waitlist)
 
 ## This repo
 
