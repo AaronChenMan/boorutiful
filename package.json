@@ -1,0 +1,14 @@
+{
+  "name": "boorutiful-waitlist",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/glass.jsx --bundle --minify --splitting --format=esm --jsx=automatic --target=es2022 --define:process.env.NODE_ENV='\"production\"' --outdir=dist"
+  },
+  "dependencies": {
+    "@moerat/liquid-glass": "0.1.0",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

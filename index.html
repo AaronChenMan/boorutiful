@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boorutiful: find your next wallpaper</title>
+<meta name="description" content="Browse image boards by tag, save what you like and put it on your Home Screen. Try the iOS beta, or join the iOS and Android waitlists.">
+<meta name="theme-color" content="#0b0b10">
+<meta property="og:title" content="Boorutiful: find your next wallpaper">
+<meta property="og:description" content="Try the iOS beta, or join the iOS and Android waitlists.">
+<meta property="og:image" content="https://aaronchenman.github.io/boorutiful/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="dist/glass.js"></script>
+</head>
+<body>
+<div id="wall" aria-hidden="true">
+  <picture><source media="(orientation: portrait)" srcset="img/sakura-p.jpg"><img src="img/sakura-w.jpg" alt=""></picture>
+</div>
+
+<main>
+  <section class="hero">
+    <div class="panel" data-glass="panel">
+      <p class="brand"><img src="img/icon.svg" alt="" width="44" height="44"> Boorutiful</p>
+      <h1>Find your next wallpaper</h1>
+      <p class="lead">Browse image boards by tag, save what you like and put it on your Home Screen. No account, no ads.</p>
+
+      <h2>iPhone and iPad</h2>
+      <p>Waiting for App Store review. The beta is open now, for iOS 26 or later.</p>
+      <div class="actions">
+        <a class="button solid" href="https://testflight.apple.com/join/9aJbsVbp">Get the beta on TestFlight</a>
+        <a class="button" data-glass="button" href="https://github.com/AaronChenMan/boorutiful/issues/1">Join the iOS waitlist</a>
+      </div>
+
+      <h2>Android</h2>
+      <p>Not out yet. Join the list so I know how many of you want it.</p>
+      <div class="actions">
+        <a class="button solid" href="https://github.com/AaronChenMan/boorutiful/issues/2">Join the Android waitlist</a>
+      </div>
+
+      <p class="note">Each waitlist is a public GitHub thread. Leave a comment and GitHub will notify you when I post the release. No GitHub account? Email me to join for <a href="mailto:aaron819chen@gmail.com?subject=Boorutiful%20iOS%20waitlist">iOS</a> or <a href="mailto:aaron819chen@gmail.com?subject=Boorutiful%20Android%20waitlist">Android</a>.</p>
+    </div>
+  </section>
+
+  <section class="shots" aria-label="App screenshots" tabindex="0">
+    <figure><img src="img/app-search.jpg" width="660" height="1434" alt="Search screen with the tags sky and clouds added and night left out"><figcaption data-glass="caption">Search by tag</figcaption></figure>
+    <figure><img src="img/app-crop.jpg" width="660" height="1434" alt="A lighthouse picture with a menu to save the original or the zoomed position"><figcaption data-glass="caption">Save just one part</figcaption></figure>
+    <figure><img src="img/app-albums.jpg" width="660" height="1434" alt="Saved pictures sorted into albums such as Night Skies and By the Sea"><figcaption data-glass="caption">Sort into albums</figcaption></figure>
+    <figure><img src="img/app-widget.jpg" width="660" height="1434" alt="An iPhone Home Screen with a large Boorutiful art widget"><figcaption data-glass="caption">Home Screen widget</figcaption></figure>
+  </section>
+</main>
+
+<footer>
+  <nav data-glass="caption" aria-label="Links">
+    <a href="https://aaronchenman.github.io/boorutiful-privacy/">Privacy</a>
+    <a href="https://aaronchenman.github.io/boorutiful-privacy/support/">Support</a>
+    <a href="https://github.com/AaronChenMan/boorutiful">GitHub</a>
+  </nav>
+</footer>
+
+<div id="tabs"></div>
+</body>
+</html>
