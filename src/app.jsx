@@ -428,12 +428,12 @@ function Compare() {
   const set = (v) => box.current.style.setProperty("--x", v);
   useEffect(() => {
     if (stillMotion()) return;
-    // Once the headline has typed "-pinch_zoom", the line wipes the old page away, then settles halfway.
+    // Once the search bar has typed "-pinch_zoom", the line wipes the old page away, then settles halfway.
     const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2);
     let frame, start;
     const step = (t) => {
       start ??= t;
-      const ms = t - start - 1700, k = Math.min(1, Math.max(0, ms / 1100)), back = Math.min(1, Math.max(0, (ms - 1500) / 1100));
+      const ms = t - start - 2300, k = Math.min(1, Math.max(0, ms / 1100)), back = Math.min(1, Math.max(0, (ms - 1500) / 1100));
       const v = 100 - 94 * ease(k) + 44 * ease(back);
       range.current.value = v; set(v);
       if (back < 1) frame = requestAnimationFrame(step);
